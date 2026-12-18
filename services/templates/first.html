@@ -91,168 +91,92 @@
     }
 </style>
 
-
-<div id="sidebar" style="overflow-y:scroll;">
-                <div>
-                    <form action="" method="POST" >
-                        {% csrf_token %}
-                        {{form.as_p}}
-                        
-                        <input type="submit" value="Go">
-                    </form>
-
-                      <table class="table table-dark table-striped">
-
-                    <thead>
-                            <h3 style="text-align: center;"> </h3>
-                    </thead>
-                        <tbody>
-                          <thead>
-                            <tr>
-                              
-                              <th scope="col">Название категории </th>
-                         
-                            </tr>
-                          </thead>
-                          {% for category in pars_lst %}
-                                  <tbody>
-                                   
-                                    <td>
-                                        <a class="btn.btn-default" href="{% url 'services:pars_wb' category num %}" >{{category}}</a>
-                                    </td>
-                                   
-                                  </tbody>
-
-                          {% endfor %}
-                        </tbody>
-                  </table>
-                <p>
-                  <a href="{% url 'users:delete_query_table' %}" >Delete Query table and back to search</a>
-                </p>
-                  <p>
-                    <a href="{% url 'users:home' %}" >Back home</a>
-                  </p>
-                  
-                </div>
-</div>
-
 <body>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Go</button>
+    </form>
 
-  
-  <select id="filter-select">
-    <option value="">Выберите способ отображения</option>
-    <option value="rating">По рейтингу (по возрастанию)</option>
-    <option value="rating_desc">По рейтингу (по убыванию)</option>
-    <option value="price_total">По цене (по возрастанию)</option>
-    <option value="views">По просмотрам (по возрастанию)</option>
-    <option value="price_total_views_rating">По цене просмотрам рейтингу</option>
-    <option value="rating_views_price_total">По рейтингу просмотрам цене</option>
+    {% if pars_lst %}
+        <h3>Название категории</h3>
+        <ul>
+            {% for category in pars_lst %}
+                <li>
+                    <a href="{% url 'services:pars_wb' category=category num=num %}">{{ category }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 
-</select>
-<div class="block rating" style="overflow-y:scroll;">
-    
-    {%for item in qs_rating%}
-    <li>
-       {{item.title}}
-    {{item.price_total}}
-    {{item.price_basic}}
-    {{item.rating}}
-    {{item.views}}
-    {{item.article_uniq}}
-    </li>
-   
-    {%endfor%}
-</div>
-<div class="block rating_desc" style="overflow-y:scroll;">
-      {%for item in qs_rating_desc%}
-     <li>
-       {{item.title}}
-    {{item.price_total}}
-    {{item.price_basic}}
-    {{item.rating}}
-    {{item.views}}
-    {{item.article_uniq}}
-    </li>
-    {%endfor%}
-</div>
-<div class="block price_total" style="overflow-y:scroll;">
-      {%for item in qs_price_total%}
-    <li>
-       {{item.title}}
-    {{item.price_total}}
-    {{item.price_basic}}
-    {{item.rating}}
-    {{item.views}}
-    {{item.article_uniq}}
-    </li>
-    {%endfor%}
-</div>
-<div class="block views" style="overflow-y:scroll;">
-      {%for item in qs_views%}
-      <li>
-       {{item.title}}
-    {{item.price_total}}
-    {{item.price_basic}}
-    {{item.rating}}
-    {{item.views}}
-    {{item.article_uniq}}
-    </li>
-    {%endfor%}
-</div>
-<div class="block price_total_rating_views" style="overflow-y:scroll;">
-      {%for item in qs_views%}
-      <li>
-       {{item.title}}
-    {{item.price_total}}
-    {{item.price_basic}}
-    {{item.rating}}
-    {{item.views}}
-    {{item.article_uniq}}
-    </li>
-    {%endfor%}
-</div>
-<div class="block rating_views_price_total" style="overflow-y:scroll;">
-      {%for item in qs_rating_views_price_total%}
-      <li>
-                               
-       <a class="btn.btn-default" href="{% url 'services:item_detail' item.pk %}" >{{item.pk}} {{item.title}}</a>
-     
-     
-        {{item.title}}
-    {{item.price_total}}
-    {{item.price_basic}}
-    {{item.rating}}
-    {{item.views}}
-    {{item.article_uniq}}
-    </li>
-    {%endfor%}
-</div>
+    <div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'users:delete_query_table' %}">Delete Query table and back to search</a>
+        {% endif %}
+        <a href="{% url 'users:home' %}">Back home</a>
+    </div>
 
-<script>
-$(document).ready(function() {
-    // Функция для сокрытия всех блоков, кроме одного, соответствующего выбранному значению
-    function showBlockAccordingToSelection() {
-        const selectedValue = $('#filter-select').val();
-        
-        if (selectedValue) {
-            // Скрываем все блоки
-            $('.block').hide();
+    <h4>Выберите способ отображения</h4>
 
-            // Показываем выбранный блок
-            $('.' + selectedValue).show();
-        }
-    }
+    <div>
+        <p><strong>По рейтингу (по возрастанию)</strong></p>
+        {% for item in qs_rating %}
+            <div>
+                <a href="{% url 'services:item_detail' item_pk=item.pk %}">{{ item.title }}</a>
+                {{ item.price_total }} {{ item.price_basic }} {{ item.rating }} {{ item.views }} {{ item.article_uniq }}
+            </div>
+        {% endfor %}
+    </div>
 
-    // Вызываем функцию при загрузке страницы, чтобы показать правильный блок по умолчанию
-    showBlockAccordingToSelection();
+    <div>
+        <p><strong>По рейтингу (по убыванию)</strong></p>
+        {% for item in qs_rating_desc %}
+            <div>
+                <a href="{% url 'services:item_detail' item_pk=item.pk %}">{{ item.title }}</a>
+                {{ item.price_total }} {{ item.price_basic }} {{ item.rating }} {{ item.views }} {{ item.article_uniq }}
+            </div>
+        {% endfor %}
+    </div>
 
-    // Обрабатываем событие change для select
-    $('#filter-select').on('change', function() {
-        showBlockAccordingToSelection();
-    });
-});
-</script>
+    <div>
+        <p><strong>По цене (по возрастанию)</strong></p>
+        {% for item in qs_price_total %}
+            <div>
+                <a href="{% url 'services:item_detail' item_pk=item.pk %}">{{ item.title }}</a>
+                {{ item.price_total }} {{ item.price_basic }} {{ item.rating }} {{ item.views }} {{ item.article_uniq }}
+            </div>
+        {% endfor %}
+    </div>
 
+    <div>
+        <p><strong>По просмотрам (по возрастанию)</strong></p>
+        {% for item in qs_views %}
+            <div>
+                <a href="{% url 'services:item_detail' item_pk=item.pk %}">{{ item.title }}</a>
+                {{ item.price_total }} {{ item.price_basic }} {{ item.rating }} {{ item.views }} {{ item.article_uniq }}
+            </div>
+        {% endfor %}
+    </div>
 
-</script>
+    <div>
+        <p><strong>По цене, просмотрам, рейтингу</strong></p>
+        {% for item in qs_price_total_views_rating %}
+            <div>
+                <a href="{% url 'services:item_detail' item_pk=item.pk %}">{{ item.title }}</a>
+                {{ item.price_total }} {{ item.price_basic }} {{ item.rating }} {{ item.views }} {{ item.article_uniq }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div>
+        <p><strong>По рейтингу, просмотрам, цене</strong></p>
+        {% for item in qs_rating_views_price_total %}
+            <div>
+                {{ item.pk }}
+                <a href="{% url 'services:item_detail' item_pk=item.pk %}">{{ item.title }}</a>
+                {{ item.price_total }} {{ item.price_basic }} {{ item.rating }} {{ item.views }} {{ item.article_uniq }}
+            </div>
+        {% endfor %}
+    </div>
 </body>
+</html>
